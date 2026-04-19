@@ -1,0 +1,179 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable Generator</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background-image: url(IMG3.jpg);
+    background-size: cover;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 8px;
+}
+
+th {
+    background-color: #17d9cc;
+    color: white;
+}
+
+.lunch {
+    background-color: #ffc107;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    background-color: #17d9cc;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #aaaaaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Timetable Generator</h1>
+
+<form>
+    Day:
+    <select id="day">
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+        <option>Saturday</option>
+    </select>
+
+    Start Time:
+    <select id="startTime">
+        <option>9:00-10:20</option>
+        <option>10:20-11:10</option>
+        <option>11:10-12:10</option>
+        <option>12:10-1:00</option>
+        <option>1:40-2:20</option>
+        <option>2:20-3:10</option>
+        <option>3:10-4:00</option>
+    </select>
+
+    Duration:
+    <input type="number" id="duration" min="1" max="3">
+
+    Subject:
+    <input type="text" id="subject">
+
+    <br><br>
+
+    <button type="button" onclick="addToTimetable()">Add</button>
+    <button type="button" onclick="downloadTimetable()">Download</button>
+    <button type="button" onclick="logout()">Logout</button>
+</form>
+
+<br>
+
+<table>
+<thead>
+<tr>
+    <th>Day</th>
+    <th>9:00-10:20</th>
+    <th>10:20-11:10</th>
+    <th>11:10-12:10</th>
+    <th>12:10-1:00</th>
+    <th class="lunch">Lunch</th>
+    <th>1:40-2:20</th>
+    <th>2:20-3:10</th>
+    <th>3:10-4:00</th>
+</tr>
+</thead>
+
+<tbody id="timetableBody"></tbody>
+</table>
+
+<script>
+const timeSlots = [
+    "9:00-10:20",
+    "10:20-11:10",
+    "11:10-12:10",
+    "12:10-1:00",
+    "1:40-2:20",
+    "2:20-3:10",
+    "3:10-4:00"
+];
+
+function addToTimetable() {
+    const day = document.getElementById("day").value;
+    const startTime = document.getElementById("startTime").value;
+    const duration = parseInt(document.getElementById("duration").value);
+    const subject = document.getElementById("subject").value;
+
+    if (!subject || !duration) {
+        alert("Please enter subject and duration");
+        return;
+    }
+
+    const table = document.getElementById("timetableBody");
+
+    let row = Array.from(table.rows).find(
+        r => r.cells[0].textContent === day
+    );
+
+    if (!row) {
+        row = table.insertRow();
+        row.insertCell(0).textContent = day;
+
+        for (let i = 0; i < 8; i++) {
+            row.insertCell(i + 1).textContent = "--";
+        }
+    }
+
+    const startIndex = timeSlots.indexOf(startTime) + 1;
+
+    if (startIndex === 0) {
+        alert("Invalid time slot");
+        return;
+    }
+
+    for (let i = 0; i < duration; i++) {
+        if (startIndex + i < row.cells.length) {
+            row.cells[startIndex + i].textContent = subject;
+        }
+    }
+}
+
+function downloadTimetable() {
+    const content = document.querySelector("table").outerHTML;
+    const blob = new Blob([content], { type: "text/html" });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "timetable.html";
+    link.click();
+}
+
+function logout() {
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
+```
